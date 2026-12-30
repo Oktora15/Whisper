@@ -143,7 +143,7 @@ fun LoginScreen(
                             if (success) {
                                 onLoginSuccess()
                             } else {
-                                errorMessage = "Username tidak ditemukan. Coba: anisa, najwa, saharani"
+                                errorMessage = "Username tidak ditemukan."
                             }
                         }
                     },
