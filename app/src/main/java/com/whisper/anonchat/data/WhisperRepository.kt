@@ -21,7 +21,7 @@ class WhisperRepository {
     )
     val users: StateFlow<List<User>> = _users.asStateFlow()
 
-    private val _currentUser = MutableStateFlow<User?>(_users.value.first())
+    private val _currentUser = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
     private val _messages = MutableStateFlow<List<Message>>(
