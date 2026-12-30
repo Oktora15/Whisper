@@ -1,0 +1,41 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# Files for the Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+build/
+
+# Gradle files
+.gradle/
+gradle/caches/
+gradle/wrapper/dists/
+gradle/daemon/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# IDE files
+.idea/
+.DS_Store
+*.iml
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# Profiler
+*.hprof

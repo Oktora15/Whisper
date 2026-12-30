@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Whisper - Pesan Anonim</title>
+  <meta name="description" content="Kirim pesan anonim melalui Whisper">
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
+  <script src="https://connect.facebook.net/en_US/sdk.js"></script>
+  <script src="/config.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #6d28d9, #ec4899);
+      color: white;
+    }
+    main {
+      width: min(420px, calc(100% - 32px));
+      padding: 28px;
+      border-radius: 24px;
+      background: rgba(20, 12, 35, 0.92);
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(20, 12, 35, 0.35);
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      font-size: 38px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { margin: 8px 0; color: #ddd6fe; }
+    #username { color: #f9a8d4; font-weight: 700; }
+    textarea, input {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255,255,255,.08);
+      color: white;
+      font: inherit;
+      outline: none;
+      resize: vertical;
+    }
+    textarea:focus, input:focus { border-color: #f9a8d4; }
+    .field { text-align: left; margin-top: 14px; }
+    .field label { display: block; margin-bottom: 7px; color: #ddd6fe; font-size: 13px; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice {
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(255,255,255,.06);
+      color: white;
+      cursor: pointer;
+    }
+    .choice.active { border-color: #f9a8d4; background: rgba(236,72,153,.24); }
+    #sender-field { display: none; }
+    #instagram-user { color: #f9a8d4; font-weight: 700; }
+    #status { min-height: 20px; margin-top: 12px; color: #ddd6fe; font-size: 13px; }
+    .actions { display: grid; gap: 10px; margin-top: 22px; }
+    a, button {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button, .primary { background: #ec4899; color: white; }
+    .secondary { background: #312e81; color: white; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="logo">W</div>
+    <h1>Whisper</h1>
+    <p>Kirim pesan untuk <span id="username">@pengguna</span></p>
+    <div class="field">
+      <label for="message">Pesan</label>
+      <textarea id="message" rows="5" maxlength="500" placeholder="Tulis pesanmu di sini..."></textarea>
+    </div>
+    <div class="field">
+      <label>Pilih pengirim</label>
+      <div class="choices">
+        <button class="choice active" id="anonymous-choice" type="button">🤫 Anonim</button>
+        <button class="choice" id="named-choice" type="button">👤 Dengan Nama</button>
+      </div>
+    </div>
+    <div class="field" id="sender-field">
+      <label>Username Instagram</label>
+      <button class="choice" id="instagram-login" type="button">Masuk dengan Instagram</button>
+      <p id="instagram-user" style="display:none"></p>
+    </div>
+    <div class="actions">
+      <button id="send-message" type="button">Kirim Pesan</button>
+    </div>
+    <div id="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const match = window.location.pathname.match(/^\/u\/([^/?#]+)/);
+    const username = match ? decodeURIComponent(match[1]) : "pengguna";
+    document.getElementById("username").textContent = "@" + username;
+
+    firebase.initializeApp({
+      apiKey: "AIzaSyC4qnOEO0j4mNpIOk5vmu_RObBGeN1N3UQ",
+      authDomain: "whispr-b6911.firebaseapp.com",
+      projectId: "whispr-b6911",
+      storageBucket: "whispr-b6911.firebasestorage.app"
+    });
+    const db = firebase.firestore();
+    let isAnonymous = true;
+    let instagramUsername = null;
+    const metaAppId = window.WHISPER_CONFIG?.metaAppId || "";
+
+    if (metaAppId) {
+      FB.init({
+        appId: metaAppId,
+        cookie: true,
+        xfbml: true,
+        version: "v21.0"
+      });
+    }
+
+    const anonymousChoice = document.getElementById("anonymous-choice");
+    const namedChoice = document.getElementById("named-choice");
+    const senderField = document.getElementById("sender-field");
+
+    anonymousChoice.addEventListener("click", () => {
+      isAnonymous = true;
+      anonymousChoice.classList.add("active");
+      namedChoice.classList.remove("active");
+      senderField.style.display = "none";
+    });
+
+    namedChoice.addEventListener("click", () => {
+      isAnonymous = false;
+      namedChoice.classList.add("active");
+      anonymousChoice.classList.remove("active");
+      senderField.style.display = "block";
+    });
+
+    document.getElementById("instagram-login").addEventListener("click", () => {
+      if (!metaAppId) {
+        document.getElementById("status").textContent =
+          "Login Instagram belum dikonfigurasi: tambahkan Meta App ID.";
+        return;
+      }
+
+      FB.login(async (loginResponse) => {
+        if (loginResponse.status !== "connected") {
+          document.getElementById("status").textContent = "Login Instagram dibatalkan.";
+          return;
+        }
+
+        try {
+          const pagesResponse = await new Promise((resolve, reject) => {
+            FB.api(
+              "/me/accounts",
+              "GET",
+              { fields: "instagram_business_account{id,username}" },
+              (response) => response.error ? reject(response.error) : resolve(response)
+            );
+          });
+
+          const account = (pagesResponse.data || [])
+            .map((page) => page.instagram_business_account)
+            .find((instagramAccount) => instagramAccount?.username);
+
+          if (!account) {
+            document.getElementById("status").textContent =
+              "Akun Instagram Business belum terhubung ke Facebook Page.";
+            return;
+          }
+
+          instagramUsername = account.username;
+          const label = document.getElementById("instagram-user");
+          label.textContent = "@" + instagramUsername;
+          label.style.display = "block";
+          document.getElementById("status").textContent = "Username Instagram terdeteksi.";
+        } catch (error) {
+          console.error(error);
+          document.getElementById("status").textContent =
+            "Gagal mengambil username Instagram.";
+        }
+      }, {
+        scope: "instagram_basic,pages_show_list",
+        return_scopes: true
+      });
+    });
+
+    document.getElementById("send-message").addEventListener("click", async () => {
+      const message = document.getElementById("message").value.trim();
+      const status = document.getElementById("status");
+
+      if (!message) {
+        status.textContent = "Tuliskan pesan terlebih dahulu.";
+        return;
+      }
+      if (!isAnonymous && !instagramUsername) {
+        status.textContent = "Login Instagram terlebih dahulu.";
+        return;
+      }
+
+      const button = document.getElementById("send-message");
+      button.disabled = true;
+      status.textContent = "Mengirim...";
+
+      try {
+        await db.collection("messages").add({
+          receiverUsername: username,
+          messageContent: message,
+          isAnonymous,
+          senderName: isAnonymous ? null : instagramUsername,
+          createdAt: Date.now(),
+          isRead: false
+        });
+        document.getElementById("message").value = "";
+        status.textContent = "Pesan berhasil dikirim!";
+      } catch (error) {
+        console.error(error);
+        status.textContent = "Pesan gagal dikirim. Periksa konfigurasi Firestore.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
