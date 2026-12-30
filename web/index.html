@@ -161,7 +161,7 @@
       status.textContent = "Mengirim...";
 
       try {
-        await db.collection("messages").add({
+        const addPromise = db.collection("messages").add({
           receiverUsername: username,
           messageContent: message,
           isAnonymous,
@@ -169,6 +169,13 @@
           createdAt: Date.now(),
           isRead: false
         });
+
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Timeout: Firestore tidak merespons. Periksa Firestore Security Rules Anda.")), 8000)
+        );
+
+        await Promise.race([addPromise, timeoutPromise]);
+
         document.getElementById("message").value = "";
         if (!isAnonymous) {
           document.getElementById("sender-name").value = "";
@@ -176,7 +183,9 @@
         status.textContent = "Pesan berhasil dikirim!";
       } catch (error) {
         console.error(error);
-        status.textContent = "Pesan gagal dikirim. Periksa konfigurasi Firestore.";
+        status.textContent = error.message.includes("Timeout")
+          ? "Gagal: Firestore Security Rules memblokir atau timeout. Izinkan write di Firebase Console."
+          : "Pesan gagal dikirim. Periksa konfigurasi Firestore.";
       } finally {
         button.disabled = false;
       }
