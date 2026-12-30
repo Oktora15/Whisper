@@ -161,32 +161,6 @@ fun LoginScreen(
                         fontWeight = Bold
                     )
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Quick Demo Accounts
-                Text(
-                    text = "Akun Demo Cepat (Tap untuk login):",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    listOf("anisa", "najwa", "saharani").forEach { demoUser ->
-                        OutlinedButton(
-                            onClick = {
-                                viewModel.login(demoUser)
-                                onLoginSuccess()
-                            },
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(demoUser, fontSize = 12.sp)
-                        }
-                    }
-                }
             }
         }
     }
