@@ -35,6 +35,33 @@ fun WhisperApp(intent: Intent? = null) {
                     navController.navigate("home") {
                         popUpTo("login") { inclusive = true }
                     }
+                },
+                onNavigateRegister = {
+                    navController.navigate("register")
+                },
+                onNavigateForgotPassword = {
+                    navController.navigate("forgot_password")
+                }
+            )
+        }
+        composable("register") {
+            RegisterScreen(
+                viewModel = viewModel,
+                onRegisterSuccess = {
+                    navController.navigate("home") {
+                        popUpTo("register") { inclusive = true }
+                    }
+                },
+                onNavigateLogin = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable("forgot_password") {
+            ForgotPasswordScreen(
+                viewModel = viewModel,
+                onBackToLogin = {
+                    navController.popBackStack()
                 }
             )
         }

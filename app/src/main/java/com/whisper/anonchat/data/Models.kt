@@ -1,10 +1,11 @@
 package com.whisper.anonchat.data
 
 data class User(
-    val userId: String,
-    val username: String,
-    val email: String,
-    val profileLink: String,
+    val userId: String = "",
+    val username: String = "",
+    val name: String = "",
+    val email: String = "",
+    val profileLink: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )
 

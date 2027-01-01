@@ -15,12 +15,36 @@ class WhisperViewModel : ViewModel() {
     val messages: StateFlow<List<Message>> = repository.messages
     val reports: StateFlow<List<Report>> = repository.reports
 
-    fun login(username: String): Boolean {
-        return repository.login(username)
+    fun login(
+        identifier: String,
+        password: String,
+        onResult: (success: Boolean, errorMessage: String?) -> Unit
+    ) {
+        repository.loginWithEmailOrUsername(identifier, password, onResult)
     }
 
-    fun register(username: String, email: String): User {
-        return repository.register(username, email)
+    fun register(
+        username: String,
+        email: String,
+        password: String,
+        onResult: (success: Boolean, errorMessage: String?) -> Unit
+    ) {
+        repository.registerUser(username, email, password, onResult)
+    }
+
+    fun sendPasswordResetEmail(
+        email: String,
+        onResult: (success: Boolean, errorMessage: String?) -> Unit
+    ) {
+        repository.sendPasswordResetEmail(email, onResult)
+    }
+
+    fun updateUserProfile(
+        newName: String,
+        newUsername: String,
+        onResult: (success: Boolean, errorMessage: String?) -> Unit
+    ) {
+        repository.updateUserProfile(newName, newUsername, onResult)
     }
 
     fun logout() {

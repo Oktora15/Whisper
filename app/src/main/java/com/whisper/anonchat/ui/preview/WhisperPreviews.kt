@@ -12,7 +12,32 @@ fun LoginScreenPreview() {
     WhisperTheme {
         LoginScreen(
             viewModel = WhisperViewModel(),
-            onLoginSuccess = {}
+            onLoginSuccess = {},
+            onNavigateRegister = {},
+            onNavigateForgotPassword = {}
+        )
+    }
+}
+
+@Preview(name = "Register Screen Preview", showBackground = true, backgroundColor = 0xFF0F051D)
+@Composable
+fun RegisterScreenPreview() {
+    WhisperTheme {
+        RegisterScreen(
+            viewModel = WhisperViewModel(),
+            onRegisterSuccess = {},
+            onNavigateLogin = {}
+        )
+    }
+}
+
+@Preview(name = "Forgot Password Screen Preview", showBackground = true, backgroundColor = 0xFF0F051D)
+@Composable
+fun ForgotPasswordScreenPreview() {
+    WhisperTheme {
+        ForgotPasswordScreen(
+            viewModel = WhisperViewModel(),
+            onBackToLogin = {}
         )
     }
 }
